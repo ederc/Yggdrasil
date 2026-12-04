@@ -65,7 +65,7 @@ function get_script(; debug::Bool)
         CMAKE_FLAGS+=(-DDISABLE_LIBVA:Bool=true)
 
         # additional hardware support
-        CMAKE_FLAGS+=(-DNEO_ENABLE_i915_PRELIM_DETECTION=TRUE)
+        CMAKE_FLAGS+=(-DNEO_ENABLE_I915_PRELIM_DETECTION=TRUE)
 
         # libigc installs libraries and pkgconfig rules in lib64, so look for them there.
         # FIXME: shouldn't BinaryBuilder do this?
@@ -88,11 +88,14 @@ platforms = [
 ]
 platforms = expand_cxxstring_abis(platforms)
 
-# The products that we will ensure are always built
+# The products that we will ensure are always built. The drivers aren't loaded with the JLL,
+# because NEO reads its settings from the environment when it is loaded: users (oneAPI.jl,
+# or the Level Zero and OpenCL loaders) load them once those have been set.
 products = [
     ExecutableProduct("ocloc", :ocloc),
-    LibraryProduct("libigdrcl", :libigdrcl, ["lib/intel-opencl", "lib64/intel-opencl"]),
-    LibraryProduct("libze_intel_gpu", :libze_intel_gpu),
+    LibraryProduct("libigdrcl", :libigdrcl, ["lib/intel-opencl", "lib64/intel-opencl"];
+                   dont_dlopen=true),
+    LibraryProduct("libze_intel_gpu", :libze_intel_gpu; dont_dlopen=true),
 ]
 
 # Dependencies that must be installed before this package can be built
